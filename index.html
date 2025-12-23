@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SOLO LEVELING SYSTEM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ===============================
+   ULTIMATE SOLO LEVELING CSS
+=============================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  background: radial-gradient(circle at top, #0b1220, #000);
+  color: #eaf6ff;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* SYSTEM FRAME */
+.system {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+}
+
+/* TOP BAR */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(0,234,255,.2);
+  padding-bottom: 10px;
+}
+
+.top h1 {
+  font-size: 22px;
+  letter-spacing: 3px;
+  color: #00eaff;
+}
+
+/* RANK */
+.rank {
+  font-size: 18px;
+  color: #00ffcc;
+  text-shadow: 0 0 12px rgba(0,255,204,.6);
+}
+
+/* MAIN PANEL */
+.panel {
+  margin-top: 30px;
+  background: linear-gradient(180deg, rgba(15,25,45,.9), rgba(5,10,20,.95));
+  border: 1px solid rgba(0,234,255,.2);
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 0 40px rgba(0,234,255,.15);
+  backdrop-filter: blur(6px);
+}
+
+/* QUEST */
+.quest-title {
+  font-size: 14px;
+  color: #7fdfff;
+  margin-bottom: 8px;
+}
+
+.quest {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+/* BUTTONS */
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  background: linear-gradient(135deg, #00eaff, #007bff);
+  border: none;
+  border-radius: 10px;
+  color: #001018;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(0,234,255,.5);
+}
+
+button:active {
+  transform: scale(.96);
+}
+
+/* STATS */
+.stats {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+}
+
+.stat {
+  background: rgba(0,234,255,.08);
+  border: 1px solid rgba(0,234,255,.2);
+  padding: 10px;
+  text-align: center;
+  border-radius: 10px;
+}
+
+/* CINEMATIC OVERLAY */
+.cinematic {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, rgba(0,234,255,.2), #000);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 32px;
+  letter-spacing: 4px;
+  text-shadow: 0 0 40px #00eaff;
+  z-index: 999;
+  animation: fade 2s forwards;
+}
+
+.hidden {
+  display: none;
+}
+
+@keyframes fade {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* PARTICLES */
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="system">
+  <div class="top">
+    <h1>SYSTEM</h1>
+    <div class="rank" id="rank">Rank E</div>
+  </div>
+
+  <div class="panel">
+    <div class="quest-title">CURRENT QUEST</div>
+    <div class="quest" id="quest">Loading...</div>
+    <button id="complete">COMPLETE QUEST</button>
+
+    <div class="stats">
+      <div class="stat">STR<br><span id="str">10</span></div>
+      <div class="stat">AGI<br><span id="agi">10</span></div>
+      <div class="stat">END<br><span id="end">10</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="cinematic hidden" id="cinematic">
+  <div id="cinematicText"></div>
+</div>
+
+<script>
+/* ===============================
+   MASTER SOLO LEVELING JS
+=============================== */
+
+const ranks = ["E","D","C","B","A","S"];
+let rankIndex = 0;
+
+let stats = { str:10, agi:10, end:10 };
+
+const quests = [
+  "50 Push-ups",
+  "100 Squats",
+  "10km Run",
+  "Shadow Training",
+  "Dungeon Simulation",
+  "Mana Control Meditation"
+];
+
+const questEl = document.getElementById("quest");
+const rankEl = document.getElementById("rank");
+const btn = document.getElementById("complete");
+const cinematic = document.getElementById("cinematic");
+const cinematicText = document.getElementById("cinematicText");
+
+/* UTIL */
+function random(arr){ return arr[Math.floor(Math.random()*arr.length)] }
+
+/* QUEST */
+function newQuest(){
+  questEl.textContent = random(quests);
+}
+
+/* CINEMATIC */
+function showCinematic(text){
+  cinematicText.textContent = text;
+  cinematic.classList.remove("hidden");
+  navigator.vibrate?.([100,50,150]);
+  setTimeout(()=>cinematic.classList.add("hidden"),2000);
+}
+
+/* COMPLETE */
+btn.onclick = ()=>{
+  showCinematic("QUEST COMPLETE");
+  setTimeout(()=>{
+    if(rankIndex < ranks.length-1){
+      rankIndex++;
+      rankEl.textContent = "Rank " + ranks[rankIndex];
+      stats.str += 5;
+      stats.agi += 4;
+      stats.end += 6;
+      updateStats();
+      showCinematic("RANK UP");
+    } else {
+      showCinematic("SHADOW MONARCH");
+    }
+    save();
+    newQuest();
+  },1200);
+};
+
+/* STATS */
+function updateStats(){
+  str.textContent = stats.str;
+  agi.textContent = stats.agi;
+  end.textContent = stats.end;
+}
+
+/* SAVE */
+function save(){
+  localStorage.setItem("soloSystem",JSON.stringify({rankIndex,stats}));
+}
+
+function load(){
+  const data = JSON.parse(localStorage.getItem("soloSystem"));
+  if(data){
+    rankIndex = data.rankIndex;
+    stats = data.stats;
+    rankEl.textContent = "Rank " + ranks[rankIndex];
+    updateStats();
+  }
+}
+
+/* PARTICLES */
+const c = document.getElementById("particles");
+const ctx = c.getContext("2d");
+function resize(){ c.width=innerWidth; c.height=innerHeight }
+resize(); addEventListener("resize",resize);
+
+const particles = Array.from({length:120},()=>({
+  x:Math.random()*c.width,
+  y:Math.random()*c.height,
+  r:Math.random()*2+1,
+  s:Math.random()*0.6+0.2
+}));
+
+function animate(){
+  ctx.clearRect(0,0,c.width,c.height);
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle="rgba(0,234,255,.2)";
+    ctx.fill();
+    p.y-=p.s;
+    if(p.y<0)p.y=c.height;
+  });
+  requestAnimationFrame(animate);
+}
+
+/* INIT */
+load();
+newQuest();
+animate();
+</script>
+<input type="file" onchange="importSave(this.files[0])">
+<select id="difficulty">
+  <option value="easy">EASY</option>
+  <option value="normal" selected>NORMAL</option>
+  <option value="hard">HARD</option>
+</select>
+<div id="timer">Time Left: 12:00:00</div>
+<button onclick="toggleMode()">ABYSS MODE</button>
+<button onclick="toggleSound()">SOUND</button>
+<button onclick="viewHistory()">QUEST HISTORY</button>
+<div id="history"></div>
+<button onclick="training()">TRAINING MODE</button>
+<!-- MOBILE APP CONTAINER -->
+<div id="app">
+
+  <!-- PAGES -->
+  <section class="page active" id="page-system">
+    <!-- your existing SYSTEM UI goes here -->
+  </section>
+
+  <section class="page" id="page-quests">
+    <h2>QUEST LOG</h2>
+    <div id="questHistory"></div>
+  </section>
+
+  <section class="page" id="page-stats">
+    <h2>STATS</h2>
+    <p>STR: <span id="m-str"></span></p>
+    <p>AGI: <span id="m-agi"></span></p>
+    <p>END: <span id="m-end"></span></p>
+  </section>
+
+  <section class="page" id="page-settings">
+    <h2>SETTINGS</h2>
+    <button onclick="toggleMode()">ABYSS MODE</button>
+    <button onclick="toggleSound()">SOUND</button>
+    <button onclick="resetGame()">RESET</button>
+  </section>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button onclick="openPage('system')">SYSTEM</button>
+  <button onclick="openPage('quests')">QUESTS</button>
+  <button onclick="openPage('stats')">STATS</button>
+  <button onclick="openPage('settings')">SETTINGS</button>
+</nav>
+
+</body>
+</html>
+
+
+
+
